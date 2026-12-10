@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wave-lab | Interactive 2D wave simulator</title>
+<meta name="description" content="Interactive 2D wave equation simulator: ripples, slits, lenses and walls, running in your browser.">
+<style>
+  :root { --bg:#060a13; --card:rgba(255,255,255,.04); --line:rgba(255,255,255,.1); --text:#e8edf7; --muted:#94a0b8; --teal:#2dd4bf; --violet:#8b7bff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+  .wrap { width:min(1100px,100% - 32px); margin:0 auto; padding:28px 0 40px; }
+  header { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:10px; margin-bottom:6px; }
+  h1 { font-size:1.7rem; letter-spacing:-.02em; }
+  h1 span { background:linear-gradient(100deg,var(--teal),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header a { color:var(--muted); font-size:.9rem; }
+  p.lead { color:var(--muted); max-width:720px; margin-bottom:18px; }
+  .stage { border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#000; touch-action:none; }
+  canvas { display:block; width:100%; height:auto; image-rendering:auto; cursor:crosshair; }
+  .panel { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-top:14px; }
+  .box { border:1px solid var(--line); background:var(--card); border-radius:14px; padding:14px 16px; }
+  .box h2 { font-size:.74rem; letter-spacing:.14em; text-transform:uppercase; color:var(--teal); margin-bottom:10px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; }
+  button { font:inherit; font-size:.86rem; font-weight:600; color:var(--text); background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:9px; padding:7px 12px; cursor:pointer; }
+  button:hover { border-color:var(--teal); }
+  button[aria-pressed="true"] { background:linear-gradient(100deg,var(--teal),var(--violet)); color:#04121a; border-color:transparent; }
+  label { display:flex; justify-content:space-between; font-size:.86rem; color:var(--muted); margin-top:8px; }
+  input[type=range] { width:100%; accent-color:var(--teal); }
+  .stat { font-family:ui-monospace,Consolas,monospace; font-size:.82rem; color:var(--muted); }
+  .stat b { color:var(--text); font-weight:600; }
+  footer { margin-top:22px; color:var(--muted); font-size:.85rem; }
+  footer a { color:var(--teal); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>wave<span>-lab</span></h1>
+    <a href="https://github.com/Akhil30748/wave-lab">Source on GitHub ↗</a>
+  </header>
+  <p class="lead">A live solution of the 2D wave equation. Click or drag on the water to make ripples, draw walls, and watch waves bend through slits and lenses.</p>
+
+  <div class="stage"><canvas id="view" width="360" height="216" aria-label="Wave simulation"></canvas></div>
+
+  <div class="panel">
+    <div class="box">
+      <h2>Scene</h2>
+      <div class="row" id="presets">
+        <button data-preset="open" aria-pressed="true">Open water</button>
+        <button data-preset="double">Double slit</button>
+        <button data-preset="single">Single slit</button>
+        <button data-preset="lens">Lens</button>
+        <button data-preset="box">Closed box</button>
+      </div>
+    </div>
+    <div class="box">
+      <h2>Tool</h2>
+      <div class="row" id="tools">
+        <button data-tool="ripple" aria-pressed="true">Ripple</button>
+        <button data-tool="wall">Draw wall</button>
+        <button data-tool="erase">Erase</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="pause">Pause</button>
+        <button id="calm">Calm water</button>
+      </div>
+    </div>
+    <div class="box">
+      <h2>Controls</h2>
+      <label for="freq">Source frequency <span id="freqv"></span></label>
+      <input id="freq" type="range" min="4" max="24" value="12">
+      <label for="damp">Damping <span id="dampv"></span></label>
+      <input id="damp" type="range" min="0" max="20" value="1">
+      <p class="stat" style="margin-top:8px">step <b id="steps">0</b> · energy <b id="energy">0</b></p>
+    </div>
+  </div>
+
+  <footer>
+    Leapfrog finite differences on a 360 × 216 grid, with an absorbing layer at the edges. The simulation core has its own test suite: energy conservation, the CFL stability limit, wave speed and symmetry. Built by <a href="https://akhil30748.github.io/">Sai Akhil Boddepalli</a>.
+  </footer>
+</div>
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
